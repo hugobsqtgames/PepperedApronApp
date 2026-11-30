@@ -1020,7 +1020,7 @@ const en: Translations = {
       {
         icon: 'text-outline',
         title: 'A real title, real steps',
-        body: 'Hook sentences (“let me show you…”, “POV”) no longer become the title or the first step.',
+        body: 'The title is the dish itself (no more “Salad” for a pizza), and each step holds a single action. Hook sentences no longer become the title or a step.',
       },
       {
         icon: 'cloud-outline',

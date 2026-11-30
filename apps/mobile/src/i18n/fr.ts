@@ -1034,7 +1034,7 @@ const fr = {
       {
         icon: 'text-outline',
         title: 'Un vrai titre, de vraies étapes',
-        body: 'Les phrases d’accroche (« je vais vous montrer… », « POV ») ne deviennent plus ni le titre ni la première étape.',
+        body: 'Le titre est le plat de la recette (fini la « Salade » pour une pizza), et chaque étape ne contient plus qu’une action. Les phrases d’accroche ne deviennent plus ni le titre ni une étape.',
       },
       {
         icon: 'cloud-outline',
