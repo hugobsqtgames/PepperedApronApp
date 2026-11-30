@@ -1,0 +1,50 @@
+name: App Review submission
+
+# Run by hand only, when the owner has decided to publish: attaches a TestFlight build to the
+# App Store version, writes its "What's New" (docs/store/whatsnew.json) and, if `submit` is
+# ticked, sends it to App Review. Never touches the screenshots, video or other texts.
+on:
+  workflow_dispatch:
+    inputs:
+      app_version:
+        description: App Store version (e.g. 2.0.3)
+        required: true
+      build:
+        description: Build number on TestFlight (e.g. 25)
+        required: true
+      submit:
+        description: Send to App Review (otherwise only prepare)
+        type: boolean
+        default: false
+
+jobs:
+  submit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: App Store Connect API key
+        env:
+          KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          node -e '
+            const fs = require("fs");
+            const body = (process.env.KEY_P8 || "")
+              .replace(/\\n/g, "\n")
+              .replace(/-----[^-]+-----/g, "")
+              .replace(/[^A-Za-z0-9+/=]/g, "");
+            const pem = "-----BEGIN PRIVATE KEY-----\n" + body.match(/.{1,64}/g).join("\n") + "\n-----END PRIVATE KEY-----\n";
+            require("crypto").createPrivateKey(pem);
+            fs.writeFileSync(process.env.RUNNER_TEMP + "/asc.json", JSON.stringify({
+              key_id: process.env.KEY_ID.trim(), issuer_id: process.env.ISSUER_ID.trim(), key: pem }));'
+      - name: Submit
+        env:
+          ASC_KEY_JSON: ${{ runner.temp }}/asc.json
+        run: node tools/store/submit.mjs "${{ inputs.app_version }}" "${{ inputs.build }}" ${{ inputs.submit && '--submit' || '' }}
+      - name: Forget the key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/asc.json"
